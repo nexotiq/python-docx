@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, List
 
 from docx.oxml.simpletypes import ST_OnOff, ST_String, XsdString
+from docx.oxml.text.inline import iter_accepted_runs
 from docx.oxml.text.run import CT_R
 from docx.oxml.xmlchemy import (
     BaseOxmlElement,
@@ -40,6 +41,8 @@ class CT_Hyperlink(BaseOxmlElement):
     def text(self) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         """The textual content of this hyperlink.
 
-        `CT_Hyperlink` stores the hyperlink-text as one or more `w:r` children.
+        `CT_Hyperlink` stores the hyperlink-text in `w:r` elements, usually direct
+        children but possibly nested, for example in a tracked insertion. This is the
+        text as it currently reads, with any tracked changes accepted.
         """
-        return "".join(r.text for r in self.xpath("w:r"))
+        return "".join(r.text for r in iter_accepted_runs(self))

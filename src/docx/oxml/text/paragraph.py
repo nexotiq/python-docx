@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Callable, List, cast
 
 from docx.oxml.parser import OxmlElement
+from docx.oxml.text.inline import iter_accepted_runs
 from docx.oxml.xmlchemy import BaseOxmlElement, ZeroOrMore, ZeroOrOne
 
 if TYPE_CHECKING:
@@ -96,10 +97,11 @@ class CT_P(BaseOxmlElement):
     def text(self):  # pyright: ignore[reportIncompatibleMethodOverride]
         """The textual content of this paragraph.
 
-        Inner-content child elements like `w:r` and `w:hyperlink` are translated to
-        their text equivalent.
+        This is the text as it currently reads, with any tracked changes accepted. It
+        includes runs nested in hyperlinks, simple fields, content controls, smart tags
+        and tracked insertions, and excludes runs in tracked deletions.
         """
-        return "".join(e.text for e in self.xpath("w:r | w:hyperlink"))
+        return "".join(r.text for r in iter_accepted_runs(self))
 
     def _insert_pPr(self, pPr: CT_PPr) -> CT_PPr:
         self.insert(0, pPr)

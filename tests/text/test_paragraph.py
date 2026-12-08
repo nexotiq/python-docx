@@ -142,6 +142,42 @@ class DescribeParagraph:
                 'w:p/(w:r/w:t"click ",w:hyperlink{r:id=rId6}/w:r/w:t"here",w:r/w:t" for more")',
                 "click here for more",
             ),
+            # -- tracked insertions are included, tracked deletions are not --
+            (
+                'w:p/(w:r/w:t"a ",w:ins{w:id=1,w:author=x}/w:r/w:t"new ",'
+                'w:del{w:id=2,w:author=x}/w:r/w:delText"old ",w:r/w:t"z")',
+                "a new z",
+            ),
+            # -- moved text counts at its destination only --
+            (
+                'w:p/(w:moveFrom{w:id=1,w:author=x}/w:r/w:delText"gone",'
+                'w:r/w:t"a",w:moveTo{w:id=2,w:author=x}/w:r/w:t"here")',
+                "ahere",
+            ),
+            # -- revisions inside a hyperlink --
+            (
+                'w:p/w:hyperlink{r:id=rId6}/(w:r/w:t"See ",'
+                'w:ins{w:id=1,w:author=x}/w:r/w:t"Section 2",'
+                'w:del{w:id=2,w:author=x}/w:r/w:delText"Section 3")',
+                "See Section 2",
+            ),
+            # -- content controls, smart tags, custom XML, simple fields, dir and bdo --
+            ('w:p/(w:r/w:t"a",w:sdt/(w:sdtPr,w:sdtContent/w:r/w:t"b"))', "ab"),
+            ('w:p/w:smartTag{w:uri=u,w:element=e}/(w:smartTagPr,w:r/w:t"c")', "c"),
+            ('w:p/w:customXml{w:element=e}/w:r/w:t"d"', "d"),
+            ('w:p/w:fldSimple{w:instr=PAGE}/w:r/w:t"7"', "7"),
+            ('w:p/(w:dir{w:val=rtl}/w:r/w:t"e",w:bdo{w:val=ltr}/w:r/w:t"f")', "ef"),
+            # -- nesting to any depth --
+            (
+                "w:p/w:sdt/w:sdtContent/w:hyperlink/w:ins{w:id=1,w:author=x}"
+                '/w:smartTag{w:uri=u,w:element=e}/w:r/w:t"deep"',
+                "deep",
+            ),
+            (
+                "w:p/w:ins{w:id=1,w:author=x}/w:sdt/w:sdtContent"
+                '/w:del{w:id=2,w:author=x}/w:r/w:delText"gone"',
+                "",
+            ),
         ],
     )
     def it_knows_the_text_it_contains(self, p_cxml: str, expected_value: str):

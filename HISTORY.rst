@@ -3,6 +3,16 @@
 Release History
 ---------------
 
+Unreleased (fork)
++++++++++++++++++
+
+- `Paragraph.text` and `Hyperlink.text` now return the text as it currently reads, with
+  tracked changes accepted. Runs in tracked insertions (`w:ins`, `w:moveTo`) are now
+  included and runs in tracked deletions (`w:del`, `w:moveFrom`) are still excluded.
+  Behavior change: text in content controls (`w:sdt`), smart tags, custom-XML elements,
+  simple fields (`w:fldSimple`) and `w:dir`/`w:bdo` elements, previously omitted, is
+  now included. `.runs` still lists only direct-child runs.
+
 1.2.0 (2025-06-16)
 ++++++++++++++++++
 

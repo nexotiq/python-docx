@@ -83,20 +83,24 @@ class Hyperlink(Parented):
     def runs(self) -> list[Run]:
         """List of |Run| instances in this hyperlink.
 
-        Together these define the visible text of the hyperlink. The text of a hyperlink
-        is typically contained in a single run will be broken into multiple runs if for
-        example part of the hyperlink is bold or the text was changed after the document
-        was saved.
+        Only runs that are direct children of the hyperlink are included. The text of a
+        hyperlink is typically contained in a single run but will be broken into
+        multiple runs if for example part of the hyperlink is bold or the text was
+        changed after the document was saved. Runs nested in other elements, such as a
+        tracked insertion or a smart tag, are not included here but their text does
+        appear in `.text`, so `.text` is not always the concatenation of these runs.
         """
         return [Run(r, self._parent) for r in self._hyperlink.r_lst]
 
     @property
     def text(self) -> str:
-        """String formed by concatenating the text of each run in the hyperlink.
+        """The visible text of the hyperlink, as it currently reads.
 
-        Tabs and line breaks in the XML are mapped to ``\\t`` and ``\\n`` characters
-        respectively. Note that rendered page-breaks can occur within a hyperlink but
-        they are not reflected in this text.
+        This is the text with any tracked changes accepted: it includes runs nested in
+        tracked insertions, smart tags and similar elements, and excludes runs in
+        tracked deletions. Tabs and line breaks in the XML are mapped to ``\\t`` and
+        ``\\n`` characters respectively. Note that rendered page-breaks can occur within
+        a hyperlink but they are not reflected in this text.
         """
         return self._hyperlink.text
 

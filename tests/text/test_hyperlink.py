@@ -97,6 +97,12 @@ class DescribeHyperlink:
             ('w:hyperlink/w:r/w:t"foobar"', "foobar"),
             ('w:hyperlink/w:r/(w:t"foo",w:lastRenderedPageBreak,w:t"bar")', "foobar"),
             ('w:hyperlink/w:r/(w:t"abc",w:tab,w:t"def",w:noBreakHyphen)', "abc\tdef-"),
+            (
+                'w:hyperlink/(w:r/w:t"See ",w:ins{w:id=1,w:author=x}/w:r/w:t"Section 2",'
+                'w:del{w:id=2,w:author=x}/w:r/w:delText"Section 3")',
+                "See Section 2",
+            ),
+            ('w:hyperlink/w:smartTag{w:uri=u,w:element=e}/w:r/w:t"tagged"', "tagged"),
         ],
     )
     def it_knows_the_visible_text_of_the_link(

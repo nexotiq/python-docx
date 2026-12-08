@@ -151,8 +151,12 @@ class Paragraph(StoryChild):
         """The textual content of this paragraph.
 
         The text includes the visible-text portion of any hyperlinks in the paragraph.
-        Tabs and line breaks in the XML are mapped to ``\\t`` and ``\\n`` characters
-        respectively.
+        It is the text as it currently reads, with any tracked changes accepted: runs in
+        tracked insertions, content controls, smart tags, custom-XML elements and simple
+        fields are included and runs in tracked deletions are not. Note that `.runs`
+        lists only runs that are direct children of the paragraph, so `.text` is not
+        always the concatenation of `.runs`. Tabs and line breaks in the XML are mapped
+        to ``\\t`` and ``\\n`` characters respectively.
 
         Assigning text to this property causes all existing paragraph content to be
         replaced with a single run containing the assigned text. A ``\\t`` character in
