@@ -1,0 +1,79 @@
+# -- CI for this fork: runs on every push and on pull requests. Upstream python-docx has no
+# -- CI of its own; this mirrors its tox.ini (pytest + behave across supported Pythons),
+# -- plus ruff, plus pyright against a per-file error baseline (upstream's own code is not
+# -- yet pyright-clean, so a plain pyright gate would always fail).
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+          python -m pip install -e .
+      # -- pytest turns every warning into an error. Ignore exactly the known ones from
+      # -- upstream's test code, by message (pytest matches -W messages literally, as a
+      # -- prefix): pyparsing's renamed methods used in tests/unitutil/cxml.py, and pytest's
+      # -- class-scoped-fixture deprecation in tests/opc/test_phys_pkg.py. Matching on the
+      # -- DeprecationWarning base class keeps this working on older pyparsing/pytest --
+      - name: Unit tests (pytest)
+        run: >-
+          python -m pytest -q
+          -W "ignore:'delimitedList' deprecated:DeprecationWarning"
+          -W "ignore:'parseString' deprecated:DeprecationWarning"
+          -W "ignore:'removeQuotes' deprecated:DeprecationWarning"
+          -W "ignore:'setParseAction' deprecated:DeprecationWarning"
+          -W "ignore:Class-scoped fixtures defined as instance methods are deprecated:DeprecationWarning"
+          tests
+      - name: Acceptance tests (behave)
+        run: python -m behave --format progress --stop --tags=-wip
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          # -- pinned so the error baseline stays comparable; update both together --
+          python -m pip install pyright==1.1.414 types-lxml==2026.2.16
+          python -m pip install -e .
+      - name: ruff check
+        run: ruff check src tests
+      - name: ruff format
+        run: ruff format --check src tests
+      # -- fails if any file has more errors than tools/ci/pyright-baseline.json --
+      - name: pyright (no new errors)
+        run: python tools/ci/pyright_baseline.py
