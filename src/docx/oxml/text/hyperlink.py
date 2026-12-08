@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, List
 
 from docx.oxml.simpletypes import ST_OnOff, ST_String, XsdString
-from docx.oxml.text.inline import iter_accepted_runs
+from docx.oxml.text.inline import iter_runs
 from docx.oxml.text.run import CT_R
 from docx.oxml.xmlchemy import (
     BaseOxmlElement,
@@ -45,4 +45,4 @@ class CT_Hyperlink(BaseOxmlElement):
         children but possibly nested, for example in a tracked insertion. This is the
         text as it currently reads, with any tracked changes accepted.
         """
-        return "".join(r.text for r in iter_accepted_runs(self))
+        return "".join(r.text for r in iter_runs(self, "accepted"))
